@@ -18,10 +18,13 @@ import org.springframework.security.oauth2.server.authorization.JdbcOAuth2Author
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
+import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationParametersMapper;
+import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.jackson.SecurityJacksonModules;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.context.DelegatingSecurityContextRepository;
@@ -31,6 +34,8 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+import tools.jackson.databind.json.JsonMapper;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -38,6 +43,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @Configuration
 @EnableWebSecurity
@@ -77,8 +83,8 @@ public class AuthSecurityConfig {
                         .oidc(Customizer.withDefaults()) // Ativa o OpenID Connect 1.0 por padrão
                 )
                 .authorizeHttpRequests(authorize -> authorize
-                        // The token endpoint performs OAuth client authentication itself.
-                        .requestMatchers("/oauth2/token").permitAll()
+                        // These endpoints authenticate OAuth clients in the authorization-server filters.
+                        .requestMatchers("/oauth2/token", "/oauth2/introspect", "/oauth2/revoke").permitAll()
                         .anyRequest().authenticated())
                 // 2. Redireciona para a página de login caso o usuário final não esteja autenticado
                 .exceptionHandling(exceptions -> exceptions
@@ -160,7 +166,22 @@ public class AuthSecurityConfig {
     @Bean
     public OAuth2AuthorizationService oAuth2AuthorizationService(JdbcOperations jdbcOperations
             , RegisteredClientRepository registeredClientRepository) {
-        return new JdbcOAuth2AuthorizationService(jdbcOperations, registeredClientRepository);
+        JsonMapper jsonMapper = authorizationJsonMapper();
+        JdbcOAuth2AuthorizationService authorizationService =
+                new JdbcOAuth2AuthorizationService(jdbcOperations, registeredClientRepository);
+        authorizationService.setAuthorizationRowMapper(
+                new JsonMapperOAuth2AuthorizationRowMapper(registeredClientRepository, jsonMapper));
+        authorizationService.setAuthorizationParametersMapper(
+                new JsonMapperOAuth2AuthorizationParametersMapper(jsonMapper));
+        return authorizationService;
+    }
+
+    static JsonMapper authorizationJsonMapper() {
+        BasicPolymorphicTypeValidator.Builder validator = BasicPolymorphicTypeValidator.builder()
+                .allowIfSubType(UUID.class);
+        var modules = SecurityJacksonModules.getModules(
+                JdbcOAuth2AuthorizationService.class.getClassLoader(), validator);
+        return JsonMapper.builder().addModules(modules).build();
     }
 
     @Bean

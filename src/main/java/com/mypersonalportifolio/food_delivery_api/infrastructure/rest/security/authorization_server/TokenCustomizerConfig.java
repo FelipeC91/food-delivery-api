@@ -46,7 +46,7 @@ public class TokenCustomizerConfig {
                     context.getClaims()
                             .claim("grant_type", AuthorizationGrantType.CLIENT_CREDENTIALS.getValue())
                             .claim("client_id", registeredClient.getClientId())
-                            .claim("user_id", customUserDetails.getId())
+                            .claim("user_id", customUserDetails.getId().toString())
                             .claim("user_name", customUserDetails.getFullUsername())
                             .claim("authorities", clientAuthorities);
                 } else if (authentication != null && authentication.isAuthenticated()) {
@@ -65,7 +65,7 @@ public class TokenCustomizerConfig {
                             .claim("user_name", customUserDetails.getFullUsername())
                             .claim("authorities", userAuthorities);
 
-                    context.getClaims().claim("user_id", customUserDetails.getId());
+                    context.getClaims().claim("user_id", customUserDetails.getId().toString());
                 }
             }
         };
