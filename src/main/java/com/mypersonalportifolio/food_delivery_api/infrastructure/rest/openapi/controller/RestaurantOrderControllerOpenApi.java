@@ -13,7 +13,7 @@ import org.springframework.hateoas.PagedModel;
 
 import java.util.UUID;
 
-@Tag(name = "Restaurant orders", description = "Retrieve orders for a restaurant.")
+@Tag(name = "Restaurant", description = "Retrieve orders for a restaurant.")
 public interface RestaurantOrderControllerOpenApi {
 
     @Operation(summary = "Get restaurant orders", description = "Returns a paginated list of orders associated with a restaurant.")
