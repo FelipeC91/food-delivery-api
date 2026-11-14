@@ -144,7 +144,6 @@ public SecurityFilterChain restaurantsFilterChain(HttpSecurity http) throws Exce
     public SecurityFilterChain ordersFilterChain(HttpSecurity http) throws Exception {
 
         http
-            // NOVIDADE: .securityMatchers (no plural) aceita múltiplos matchers via lambda
             .securityMatchers(matchers -> matchers
                     .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher(API_BASE_PATH + "/orders"))
                     .requestMatchers(PathPatternRequestMatcher.withDefaults().matcher(API_BASE_PATH + "/orders/**"))

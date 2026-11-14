@@ -1,3 +1,21 @@
+LOCK TABLES
+    food_category WRITE,
+    state WRITE,
+    city WRITE,
+    restaurant WRITE,
+    payment_method WRITE,
+    restaurant_payment_method WRITE,
+    product WRITE,
+    permission WRITE,
+    user_group WRITE,
+    user_group_permission WRITE,
+    `user` WRITE,
+    user_user_group WRITE,
+    restaurant_user WRITE,
+    order_model WRITE,
+    order_item WRITE,
+    oauth2_registered_client WRITE;
+
 INSERT IGNORE INTO food_category (id, name) VALUES ('c516dda8-ff4b-4464-92b6-7fa38bf533e9', 'Tailandesa');
 INSERT IGNORE INTO food_category (id, name) VALUES ('cd1b20d6-ed7a-43d7-aa3c-ea910006ceb0', 'Indiana');
 
@@ -117,7 +135,7 @@ INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) VALUES (
 INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) VALUES ('44444444-5555-4666-8777-888888888888', '6d9f2b4e-7c13-4a85-be60-990011223344');
 
 INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) SELECT '2541961f-2580-4e8c-9b16-981d2518d742', id FROM permission;
-INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) SELECT '11111111-2222-4333-8444-555555555555', id FROM permission p WHERE p.encapsulation = "PUBLIC" ;
+INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) SELECT '11111111-2222-4333-8444-555555555555', id FROM permission WHERE permission.encapsulation = "PUBLIC" ;
 
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('55555555-6666-4777-8888-999999999999', 'Ana Souza', 'ana.souza@example.com', '$2a$12$mlsPD1tO3cGhtjopuSo3FOQX06/IhSP3LOLDvfMcCuDjZFZPDDmka', '2026-08-15 10:00:00');
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('66666666-7777-4888-9999-aaaaaaaaaaaa', 'Bruno Lima', 'bruno.lima@example.com', '$2a$12$GPE/doe5zk/E5BR0D14XvOk65FpyYevcENKLxMuxPKXdVpNlgrR0a', '2026-08-15 10:05:00');
@@ -198,3 +216,5 @@ WHERE client_id IN (
     'food-delivery-customer',
     'food-delivery-restaurant'
 );
+
+UNLOCK TABLES;
