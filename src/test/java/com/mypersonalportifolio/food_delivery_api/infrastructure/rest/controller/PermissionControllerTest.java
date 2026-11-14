@@ -4,6 +4,7 @@ import com.mypersonalportifolio.food_delivery_api.domain.exception.EntityNotFoun
 import com.mypersonalportifolio.food_delivery_api.domain.model.Permission;
 import com.mypersonalportifolio.food_delivery_api.domain.model.PermissionEncapsulation;
 import com.mypersonalportifolio.food_delivery_api.domain.repository.PermissionRepository;
+import com.mypersonalportifolio.food_delivery_api.domain.service.PermissionService;
 import com.mypersonalportifolio.food_delivery_api.infrastructure.rest.interface_adapters.dto.PermissionRepresentationModel;
 import com.mypersonalportifolio.food_delivery_api.infrastructure.rest.interface_adapters.presenter.PermissionRepresentationModelAssembler;
 import com.mypersonalportifolio.food_delivery_api.infrastructure.rest.security.resource_server.CustomSecurityPolicies;
@@ -33,6 +34,9 @@ class PermissionControllerTest {
 
     @Mock
     private PermissionRepository permissionRepository;
+
+    @Mock
+    private PermissionService permissionService;
 
     @Mock
     private PermissionRepresentationModelAssembler assembler;
@@ -79,23 +83,24 @@ class PermissionControllerTest {
     void shouldFindPermissionById() {
         var permissionId = UUID.randomUUID();
         var permission = new Permission("READ_ORDERS", "Read orders", PermissionEncapsulation.PUBLIC);
-        when(permissionRepository.findById(permissionId)).thenReturn(Optional.of(permission));
+        when(permissionService.findValidPermission(permissionId)).thenReturn(permission);
         when(assembler.toModel(permission)).thenReturn(permissionRepresentationModel);
 
         var result = permissionController.getResourceById(permissionId, authentication);
 
         assertEquals(200, result.getStatusCode().value());
         assertSame(permissionRepresentationModel, result.getBody());
-        verify(permissionRepository).findById(permissionId);
+        verify(permissionService).findValidPermission(permissionId);
         verify(assembler).toModel(permission);
     }
 
     @Test
     void shouldThrowWhenPermissionDoesNotExist() {
         var permissionId = UUID.randomUUID();
-        when(permissionRepository.findById(permissionId)).thenReturn(Optional.empty());
+        when(permissionService.findValidPermission(permissionId)).thenThrow(
+                new EntityNotFoundException(Permission.class, permissionId.toString()));
 
         assertThrows(EntityNotFoundException.class, () -> permissionController.getResourceById(permissionId, authentication));
-        verify(permissionRepository).findById(permissionId);
+        verify(permissionService).findValidPermission(permissionId);
     }
 }

@@ -12,6 +12,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mysql.MySQLContainer;
 
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
@@ -23,8 +28,20 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Transactional
 @TestPropertySource("classpath:application-test.properties")
+@Testcontainers
 @DisplayName("CustomRestaurantRepositoryImpl Tests")
 class CustomRestaurantRepositoryImplTest {
+
+    @Container
+    private static final MySQLContainer mysql = new MySQLContainer("mysql:8.4");
+
+    @DynamicPropertySource
+    static void configureDatabase(DynamicPropertyRegistry registry) {
+        registry.add("spring.docker.compose.enabled", () -> false);
+        registry.add("spring.datasource.url", mysql::getJdbcUrl);
+        registry.add("spring.datasource.username", mysql::getUsername);
+        registry.add("spring.datasource.password", mysql::getPassword);
+    }
 
     @MockitoBean(name = "jwkSource")
     private JWKSource<SecurityContext> jwkSource;
