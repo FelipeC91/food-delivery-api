@@ -20,15 +20,18 @@ Estimo que 94% deste projeto foi construído artesanalmente, sem o auxílio de I
 + ***Framework***: Projetos Spring Boot (4.0.3) utilizados nesta aplicação: Spring Security (7), Authorization Server, Resource Server, Spring Data JPA, HATEOAS, SpringDoc-OpenApi, Spring Actuator e Java Mail Sender
 
 
-+ ***Outras integrações***: Loggly para armazenamento de logs em nuvem, Mailgun como serividor SMTP, JasperReports para geração de relatórios em PDF e Bucket4j e hazelcast para implementação ed rate limit.
++ ***Outras integrações***: Loggly para armazenamento de logs em nuvem, Mailgun como serividor SMTP, JasperReports para geração de relatórios em PDF e Bucket4j e hazelcast para implementação de Rate Limit e Redis - usado no servidor de autorização para compartilhamento de memória do  em multiplas instancias da aplicação.
 
 
-+ ***AWS***: Serviços utilizados na hospedagem deste projeto: S3, IAM, EC2, ECS
++ ***AWS***: Serviços utilizados na hospedagem deste projeto: S3, IAM, ECR, EC2, RDS, ElasticCache
 
 
 + ***Ferramentas de CI/CD***: Docker, Docker-Compose, Git, GitHub
 
 ---
+
+[ocumentação da API](http://13.184.167.203:8080/swagger-ui/index.html#)
+(para token de acesso/credenciais para teste, entrar em contato)
 
 ### Hipóteses de expansão/evolução futura deste projeto:
 
@@ -41,10 +44,10 @@ Estimo que 94% deste projeto foi construído artesanalmente, sem o auxílio de I
 + Subscrição de eventos de pedido em fila (apache Kafka) simulando o processamento destes eventos por outros microserviços, bem como a inscrição (kafka listeners) em topicos de eventos de outros micoserviços
 
 
-+ Propagação de Server Sent Events para notificação de clients subscritos via via Webhooks (agente restaurante, agente cliente final).
++ Propagação de Server Sent Events para notificação de clients subscritos via via Webhooks (agente restaurante, agente e cliente final).
 
 
-+ Utilização de banco de dados chave/valor (Redis) para compartilhar Webhooks em múltiplas instancias da aplicação
++ Utilização de banco de dados chave/valor (Redis) para compartilhar registros de clientes Webhooks em múltiplas instancias da aplicação
 
 + Possibilidade de integração com Google Maps para validação de raio de entrega interações com agente entregador
 
