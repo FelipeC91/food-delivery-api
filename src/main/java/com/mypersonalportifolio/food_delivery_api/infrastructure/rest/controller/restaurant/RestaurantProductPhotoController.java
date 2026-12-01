@@ -49,6 +49,7 @@ public class RestaurantProductPhotoController implements RestaurantProductPhotoC
         productPhotoInputDTO.setProductId(productId);
         productPhotoInputDTO.setRestaurantId(restaurantId);
 
+
         return uploadProductPhotoUseCase.execute(productPhotoInputDTO);
     }
 

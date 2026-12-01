@@ -10,7 +10,7 @@ import com.mypersonalportifolio.food_delivery_api.domain.model.ProductPhoto;
 import com.mypersonalportifolio.food_delivery_api.domain.repository.ProductRepository;
 import com.mypersonalportifolio.food_delivery_api.domain.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,9 +27,8 @@ public class UploadProductPhotoUseCase implements UseCase<ProductPhotoInputDTO, 
     private final ProductPhotoMapper productPhotoMapper;
 
 
-    @Autowired
     public UploadProductPhotoUseCase(ProductService productService, ProductRepository productRepository,
-                                     PhotoStorageService photoStorageService,
+                                     @Qualifier("S3StorageService") PhotoStorageService photoStorageService,
                                      ProductPhotoMapper productPhotoMapper) {
         this.productService = productService;
         this.productRepository = productRepository;
@@ -40,46 +39,36 @@ public class UploadProductPhotoUseCase implements UseCase<ProductPhotoInputDTO, 
     @Transactional
     @Override
     public ProductPhoto execute(ProductPhotoInputDTO productPhotoInput) {
-        var photoCandidate = this.productPhotoMapper.toProductPhoto(productPhotoInput); //this.assembleProductPhoto(productPhotoInput);
+        System.out.println("---------------------------------");
+        System.out.println("storing in s3");
+        System.out.println("---------------------------------");
+        var photoCandidate = this.productPhotoMapper.toProductPhoto(productPhotoInput);
 
-        var productTarget= productService.findValidProduct(productPhotoInput.getProductId());
-
-        if (Objects.nonNull( productTarget.getPhotoMetaData() )) {
-
-            var oldPhotoName = productTarget.getPhotoMetaData().getFileName();
-
-            photoStorageService.removePhoto(oldPhotoName);
-        }
-
-        productTarget.setPhotoMetaData(photoCandidate);
-
-        var savedProductPhotoPhoto = productRepository.saveAndFlush(productTarget);
-
+        var productTarget = productService.findValidProduct(productPhotoInput.getProductId());
+        var oldPhoto = productTarget.getPhotoMetaData();
 
         try {
             var toStore = PhotoToStoreDTO.builder()
-                                            .fileName(photoCandidate.getFileName())
-                                            .fileContentType(productPhotoInput.getFile().getContentType())
-                                            .fileInputStream(productPhotoInput.getFile().getInputStream())
-                                            .build();
+                    .fileName(photoCandidate.getFileName())
+                    .fileContentType(productPhotoInput.getFile().getContentType())
+                    .fileInputStream(productPhotoInput.getFile().getInputStream())
+                    .build();
 
             photoStorageService.storePhoto(toStore);
 
-            log.info("Product photo {} has been uploaded successfully.", savedProductPhotoPhoto.getPhotoMetaData().toString());
+            productTarget.setPhotoMetaData(photoCandidate);
+            productRepository.saveAndFlush(productTarget);
 
-            return savedProductPhotoPhoto.getPhotoMetaData();
+            if (Objects.nonNull(oldPhoto)) {
+                photoStorageService.removePhoto(oldPhoto.getFileName());
+            }
+
+            log.info("Product photo {} has been uploaded successfully.", photoCandidate);
+
+            return photoCandidate;
         } catch (IOException e) {
             throw new FailOnHandleFileException("Erro ao receber arquivo para gravação", e);
         }
 
     }
-
-//    private ProductPhoto assembleProductPhoto(ProductPhotoInputDTO productPhotoInputDTO) {
-//        return new ProductPhoto(
-//                (UUID.randomUUID().toString() + "_" + productPhotoInputDTO.getFile().getOriginalFilename()),
-//                productPhotoInputDTO.getDescription(),
-//                productPhotoInputDTO.getFile().getContentType(),
-//                productPhotoInputDTO.getFile().getSize()
-//        );
-//    }
 }

@@ -1,6 +1,7 @@
 package com.mypersonalportifolio.food_delivery_api.infrastructure.rest.security.authorization_server;
 
 import com.mypersonalportifolio.food_delivery_api.infrastructure.rest.security.authorization_server.jpa.JpaUserDetailsService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -48,7 +49,9 @@ import java.util.UUID;
 @Configuration
 @EnableWebSecurity
 public class AuthSecurityConfig {
-    private static final String CANONICAL_AUTHORIZATION_SERVER_URL = "http://127.0.0.1:8080";
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
+    private String CANONICAL_AUTHORIZATION_SERVER_URL;
 
     @Bean
     @Order(0)
@@ -70,6 +73,9 @@ public class AuthSecurityConfig {
             OAuth2AuthorizationConsentService authorizationConsentService,
             JwtAuthenticationConverter jwtAuthenticationConverter
     ) throws Exception {
+        System.out.println("----------------------------");
+        System.out.println(CANONICAL_AUTHORIZATION_SERVER_URL);
+        System.out.println("----------------------------");
         OAuth2AuthorizationServerConfigurer authorizationServerConfigurer =
                 new OAuth2AuthorizationServerConfigurer();
 
@@ -152,7 +158,9 @@ public class AuthSecurityConfig {
     // 7. Configurações gerais do servidor de autorização (ex: endpoint do Issuer)
     @Bean
     public AuthorizationServerSettings authorizationServerSettings() {
-        return AuthorizationServerSettings.builder().build();
+        return AuthorizationServerSettings.builder()
+                .issuer(CANONICAL_AUTHORIZATION_SERVER_URL)
+                .build();
     }
 
     @Bean
