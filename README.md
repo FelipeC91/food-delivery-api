@@ -30,7 +30,7 @@ Estimo que 94% deste projeto foi construído artesanalmente, sem o auxílio de I
 
 ---
 
-[ocumentação da API](http://13.184.167.203:8080/swagger-ui/index.html#)
+[Documentação da API](http://13.184.167.203:8080/swagger-ui/index.html#)
 (para token de acesso/credenciais para teste, entrar em contato)
 
 ### Hipóteses de expansão/evolução futura deste projeto:
