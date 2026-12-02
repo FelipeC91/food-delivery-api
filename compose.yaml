@@ -54,3 +54,38 @@ services:
     command: redis-server --requirepass ${REDIS_PW}
     networks:
       - 'food-delivery-network'
+
+  kafka:
+    image: apache/kafka:4.3.2
+    ports:
+      - "9092:9092"
+    environment:
+      # Configurações básicas do Broker em modo KRaft
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@localhost:29093'
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://localhost:9092'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT'
+
+      # =======================================================================
+      # CONFIGURAÇÕES RECOMENDADAS PARA EVITAR PERDA DE DADOS (DENTRO DO KAFKA)
+      # =======================================================================
+      # Como temos apenas 1 broker local, precisamos diminuir o mínimo de réplicas síncronas exigidas,
+      # caso contrário o produtor com `acks=all` vai falhar (pois ele tenta buscar réplicas que não existem).
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_MIN_IN_SYNC_REPLICAS: 1
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+
+      # =======================================================================
+      # CRIAÇÃO AUTOMÁTICA DOS TÓPICOS
+      # =======================================================================
+      # Formato: nome_do_topico:numero_particoes:fator_replicacao
+      # Criamos 3 partições para permitir concorrência/escalabilidade local (múltiplos consumidores)
+      KAFKA_BOOTSTRAP_TOPICS: "order-placed:3:1,payment-events:3:1"
+
+    networks:
+      - 'food-delivery-network'
