@@ -34,6 +34,12 @@ public class UpdateOrderStatusUseCase implements UseCase<OrderStatusInputDTO, Vo
 
                 orderRepository.save(orderTarget); //it only to fire a domain event
             }
+
+            case PAID -> {
+                orderTarget.confirmPayment();
+
+            }
+
             case READY_TO_DISPATCH -> {
                 orderTarget.dispatch();
             }

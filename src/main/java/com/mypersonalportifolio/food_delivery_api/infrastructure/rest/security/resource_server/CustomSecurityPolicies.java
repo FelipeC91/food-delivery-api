@@ -39,6 +39,7 @@ public class CustomSecurityPolicies {
         var restaurantTargetId = Objects.nonNull(pathVariables.get("restaurantId"))
                 ? pathVariables.get("restaurantId")
                 : context.getRequest().getParameter("restaurantId");
+
         var userId =  extractRequestUser(jwtAuth);
 
         var isManager = restaurantRepository.existsManagerByRestaurantIdAndManagerId(UUID.fromString(restaurantTargetId), userId);
