@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -53,6 +54,7 @@ class ProcessNewOrderUseCaseTest {
         var items = Set.of(new OrderItem(null, 1, BigDecimal.TEN, BigDecimal.TEN, null));
         var savedOrder = mock(Order.class);
 
+        when(savedOrder.getId()).thenReturn(UUID.randomUUID());
         when(restaurantService.findValidRestaurant(restaurantId)).thenReturn(restaurant);
         when(paymentMethodService.findValidPaymentMethod(paymentMethodId)).thenReturn(paymentMethod);
         when(restaurant.getAllowedPaymentMethods()).thenReturn(Set.of(paymentMethod));
@@ -67,7 +69,8 @@ class ProcessNewOrderUseCaseTest {
         var result = useCase.execute(candidate);
 
         assertSame(savedOrder, result);
-        verify(orderRepository).save(any(Order.class));
+        verify(savedOrder).placeOrderToPayment();
+        verify(orderRepository, times(2)).save(savedOrder);
         verify(orderService).desassembleAddress(candidate.getShippingAddress());
         verify(orderService).processItems(candidate);
     }

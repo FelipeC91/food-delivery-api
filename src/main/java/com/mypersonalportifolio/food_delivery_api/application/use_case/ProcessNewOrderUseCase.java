@@ -65,9 +65,14 @@ public class ProcessNewOrderUseCase implements UseCase<OrderInputDTO, Order> {
 
         var validOrder = Order.createNewOrder(restaurantTarget, paymentMethodTarget, customer, shippingAddress, orderItemSet);
 
+
         var order =   orderRepository.save(validOrder);
 
         log.info("Order has been saved successfully:\n {}",  order.toString());
+
+
+        order.placeOrderToPayment();
+        orderRepository.save(order);
 
         return order;
     }

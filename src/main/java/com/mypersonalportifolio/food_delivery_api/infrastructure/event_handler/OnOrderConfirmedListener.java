@@ -3,7 +3,6 @@ package com.mypersonalportifolio.food_delivery_api.infrastructure.event_handler;
 import com.mypersonalportifolio.food_delivery_api.application.email.MailMessageSource;
 import com.mypersonalportifolio.food_delivery_api.application.email.MailSenderService;
 import com.mypersonalportifolio.food_delivery_api.domain.event.OrderConfirmedEvent;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -11,12 +10,11 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import java.util.Set;
 
 @Component
-public class onOrderConfirmedListener {
+public class OnOrderConfirmedListener {
 
     private final MailSenderService mailSenderService;
 
-    @Autowired
-    public onOrderConfirmedListener(MailSenderService mailSenderService) {
+    public OnOrderConfirmedListener(MailSenderService mailSenderService) {
         this.mailSenderService = mailSenderService;
     }
 

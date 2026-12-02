@@ -3,6 +3,7 @@ package com.mypersonalportifolio.food_delivery_api.domain.model;
 import com.mypersonalportifolio.food_delivery_api.domain.concept.AggregateRootUUID;
 import com.mypersonalportifolio.food_delivery_api.domain.event.OrderCancelledEvent;
 import com.mypersonalportifolio.food_delivery_api.domain.event.OrderConfirmedEvent;
+import com.mypersonalportifolio.food_delivery_api.domain.event.OrderPlacedEvent;
 import com.mypersonalportifolio.food_delivery_api.domain.exception.BusinessConstraintsViolationException;
 import jakarta.persistence.*;
 import lombok.*;
@@ -92,7 +93,6 @@ public class Order extends AggregateRootUUID {
                     null,
                     null,
                     null
-
         );
     }
     private static BigDecimal calculateSubtotal(Collection<OrderItem> items) {
@@ -108,6 +108,14 @@ public class Order extends AggregateRootUUID {
             throw new BusinessConstraintsViolationException(message);
         }
     }
+    public void placeOrderToPayment() {
+        super.registerEvent(new OrderPlacedEvent(this));
+    }
+
+    public void confirmPayment() {
+        setStatus(OrderStatus.PAID, OrderStatus.CREATED);
+    }
+
     public void confirm() {
         setStatus(OrderStatus.CONFIRMED, OrderStatus.PAID);
         this.confirmedAt = OffsetDateTime.now();
