@@ -89,6 +89,7 @@ INSERT IGNORE INTO user_group (id, name) VALUES ('33333333-4444-4555-8666-777777
 INSERT IGNORE INTO user_group (id, name) VALUES ('44444444-5555-4666-8777-888888888888', 'Cozinheiros');
 INSERT IGNORE INTO user_group (id, name) VALUES ('2541961f-2580-4e8c-9b16-981d2518d742', 'administrador_plataforma');
 INSERT IGNORE INTO user_group (id, name) VALUES ('d1a5e7f3-6c20-4b89-9d42-445566778899', 'Cliente_final');
+INSERT IGNORE INTO user_group (id, name) VALUES ('a16f4d2b-8c31-4e75-9a02-1f3b5c7d9e11', 'consumidor');
 
 INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) VALUES ('d1a5e7f3-6c20-4b89-9d42-445566778899', 'f4a7c9e1-2b6d-4f80-9a13-001122334455');
 INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) VALUES ('d1a5e7f3-6c20-4b89-9d42-445566778899', 'c3e9f1a7-5b2d-4d68-8f04-223344556677');
@@ -136,6 +137,10 @@ INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) VALUES (
 
 INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) SELECT '2541961f-2580-4e8c-9b16-981d2518d742', id FROM permission;
 INSERT IGNORE INTO user_group_permission (user_group_id, permission_id) SELECT '11111111-2222-4333-8444-555555555555', id FROM permission WHERE permission.encapsulation = "PUBLIC" ;
+INSERT IGNORE INTO user_group_permission (user_group_id, permission_id)
+SELECT 'a16f4d2b-8c31-4e75-9a02-1f3b5c7d9e11', id
+FROM permission
+WHERE name IN ('CONSULTAR_COZINHAS', 'CONSULTAR_RESTAURANTES', 'CONSULTAR_PEDIDOS', 'CONSULTAR_PRODUTOS');
 
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('55555555-6666-4777-8888-999999999999', 'Ana Souza', 'ana.souza@example.com', '$2a$12$mlsPD1tO3cGhtjopuSo3FOQX06/IhSP3LOLDvfMcCuDjZFZPDDmka', '2026-08-15 10:00:00');
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('66666666-7777-4888-9999-aaaaaaaaaaaa', 'Bruno Lima', 'bruno.lima@example.com', '$2a$12$GPE/doe5zk/E5BR0D14XvOk65FpyYevcENKLxMuxPKXdVpNlgrR0a', '2026-08-15 10:05:00');
@@ -143,6 +148,7 @@ INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('777777
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('88888888-9999-4aaa-bbbb-cccccccccccc', 'Diego Alves', 'diego.alves@example.com', '$2a$12$mlsPD1tO3cGhtjopuSo3FOQX06/IhSP3LOLDvfMcCuDjZFZPDDmka', '2026-08-15 10:15:00');
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('99999999-aaaa-4bbb-cccc-dddddddddddd', 'Eva Martins', 'eva.martins@example.com', '$2a$12$GPE/doe5zk/E5BR0D14XvOk65FpyYevcENKLxMuxPKXdVpNlgrR0a', '2026-08-15 10:20:00');
 INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('9509edda-f66e-47c5-849a-3080314fb7db', 'Felipe', 'felipe@example.com', '$2a$12$mlsPD1tO3cGhtjopuSo3FOQX06/IhSP3LOLDvfMcCuDjZFZPDDmka', '2026-08-15 10:20:00');
+INSERT IGNORE INTO `user` (id, name, email, password, create_at) VALUES ('b27a5e3c-9d42-4f86-a103-2c4d6e8f0a12', 'Paulo', 'consumidor@example.com', '$2a$12$F.o6GTsjMF5k1notmby4W..LqeoIYmfZ4XTdL9BhUEkBXdyMrwR2a', NOW());
 
 INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('55555555-6666-4777-8888-999999999999', '11111111-2222-4333-8444-555555555555');
 INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('66666666-7777-4888-9999-aaaaaaaaaaaa', '33333333-4444-4555-8666-777777777777');
@@ -150,6 +156,7 @@ INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('77777777-88
 INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('f1b460c9-dcc0-4ec3-bb72-deec95803e99', '2541961f-2580-4e8c-9b16-981d2518d742');
 INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('9509edda-f66e-47c5-849a-3080314fb7db', '2541961f-2580-4e8c-9b16-981d2518d742');
 INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('88888888-9999-4aaa-bbbb-cccccccccccc', '22222222-3333-4444-8555-666666666666');
+INSERT IGNORE INTO user_user_group (user_id, user_group_id) VALUES ('b27a5e3c-9d42-4f86-a103-2c4d6e8f0a12', 'a16f4d2b-8c31-4e75-9a02-1f3b5c7d9e11');
 
 
 INSERT IGNORE INTO restaurant_user (restaurant_id, user_id) VALUES ('f1b460c9-dcc0-4ec3-bb72-deec95803e99', '55555555-6666-4777-8888-999999999999');
