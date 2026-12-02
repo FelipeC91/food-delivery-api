@@ -20,13 +20,18 @@ Estimo que 94% deste projeto foi construído artesanalmente, sem o auxílio de I
 + ***Framework***: Projetos Spring Boot (4.0.3) utilizados nesta aplicação: Spring Security (7), Authorization Server, Resource Server, Spring Data JPA, HATEOAS, SpringDoc-OpenApi, Spring Actuator e Java Mail Sender
 
 
-+ ***Outras integrações***: Loggly para armazenamento de logs em nuvem, Mailgun como serividor SMTP, JasperReports para geração de relatórios em PDF e Bucket4j e hazelcast para implementação de Rate Limit e Redis - usado no servidor de autorização para compartilhamento de memória do  em multiplas instancias da aplicação.
++ ***Outras integrações***: Loggly para armazenamento de logs em nuvem; Mailgun como serividor SMTP; JasperReports para geração de relatórios em PDF e Bucket4j e hazelcast para implementação de Rate Limit; Redis - usado no servidor de autorização para compartilhamento de memória do  em multiplas instancias da aplicação; Produção e consumo de eventos com Apache Kafka.
 
 
 + ***AWS***: Serviços utilizados na hospedagem deste projeto: S3, IAM, ECR, EC2, RDS, ElasticCache
 
 
 + ***Ferramentas de CI/CD***: Docker, Docker-Compose, Git, GitHub
+
+---
+
+[Documentação da API (Swagger UI)](http://13.184.167.203:8080/swagger-ui/index.html#)
+(para token de acesso/credenciais para teste, entrar em contato)
 
 ---
 
@@ -41,7 +46,7 @@ Estimo que 94% deste projeto foi construído artesanalmente, sem o auxílio de I
 + Possibilidade de avaliação de pedidos por parte do agente consumidor final
 
 
-+ Subscrição de eventos de pedido em fila (apache Kafka) simulando o processamento destes eventos por outros microserviços, bem como a inscrição (kafka listeners) em topicos de eventos de outros micoserviços
++ ~~Subscrição de eventos de pedido em fila (apache Kafka) simulando o processamento destes eventos por outros microserviços, bem como a inscrição (kafka listeners) em topicos de eventos de outros micoserviços~~
 
 
 + Propagação de Server Sent Events para notificação de clients subscritos via via Webhooks (agente restaurante, agente e cliente final).
